@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Carrera de Caballos - Baraja Española</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="config-section">
+    <h2>🏇 Ingreso de Jinetes</h2>
+    <p>El juego tiene 7 checkpoints. Si todos los caballos pasan un checkpoint, se saca una carta de castigo y ese caballo retrocede.</p>
+
+    <div class="input-group">
+        <label>Jinete Oros (🟡):</label>
+        <input type="text" id="jinete-oros" value="DANIELA">
+    </div>
+    <div class="input-group">
+        <label>Jinete Copas (🍷):</label>
+        <input type="text" id="jinete-copas" value="PETER">
+    </div>
+    <div class="input-group">
+        <label>Jinete Espadas (⚔️):</label>
+        <input type="text" id="jinete-espadas" value="GABRIEL">
+    </div>
+    <div class="input-group">
+        <label>Jinete Bastos (🌲):</label>
+        <input type="text" id="jinete-bastos" value="LUIS">
+    </div>
+    <button id="btn-comenzar">Comenzar Carrera</button>
+</div>
+
+<div id="carrera-section" style="display: none;">
+    <h2>🏆 Gran Carrera de Caballos</h2>
+
+    <div class="controles">
+        <button id="btn-carta">🃏 Sacar Carta</button>
+        <button id="btn-cancelar">🛑 Cancelar Carrera</button>
+    </div>
+
+    <div class="pista-container">
+        <div class="marcas-pista">
+            <span>Salida</span>
+            <span>CP 1</span>
+            <span>CP 2</span>
+            <span>CP 3</span>
+            <span>CP 4</span>
+            <span>CP 5</span>
+            <span>CP 6</span>
+            <span>CP 7</span>
+            <span>META</span>
+        </div>
+
+        <div id="pistas">
+        </div>
+    </div>
+
+    <div class="registro-container">
+        <h3>Registro de la Carrera</h3>
+        <div id="log"></div>
+    </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
