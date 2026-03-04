@@ -1,4 +1,4 @@
-const META = 8; // 7 checkpoints + la meta
+const META = 8;
 let caballos = [];
 let ultimo_checkpoint = 0;
 let juegoActivo = false;
@@ -19,7 +19,8 @@ function iniciarCarrera() {
         palo: p.nombre,
         emoji: p.emoji,
         jinete: document.getElementById(`jinete-${p.id}`).value || 'Jinete',
-        posicion: 0
+        posicion: 0,
+        termino: false // Nueva propiedad para saber si ya cruzó la meta
     }));
 
     ultimo_checkpoint = 0;
@@ -39,7 +40,6 @@ function dibujarPistas() {
     contenedor.innerHTML = '';
 
     caballos.forEach((c, index) => {
-        // Uso de la etiqueta nativa <progress>
         const html = `
             <div class="carril">
                 <div class="carril-info">
@@ -55,7 +55,6 @@ function dibujarPistas() {
 
 function actualizarVistas() {
     caballos.forEach((c, index) => {
-        // Simplemente actualizamos el 'value' de la barra nativa
         document.getElementById(`progreso-${index}`).value = c.posicion;
     });
 }
@@ -64,13 +63,28 @@ function sacarCarta() {
     if (!juegoActivo) return;
 
     const idx = Math.floor(Math.random() * caballos.length);
-    caballos[idx].posicion += 1;
 
-    agregarLog(`🃏 Sale carta de ${caballos[idx].palo}. ¡${caballos[idx].jinete} avanza!`);
-    actualizarVistas();
+    // Verificamos si el caballo ya cruzó la meta
+    if (caballos[idx].termino) {
+        agregarLog(`🃏 Sale carta de ${caballos[idx].palo}. ¡Pero ${caballos[idx].jinete} ya cruzó la meta y está esperando!`);
+    } else {
+        caballos[idx].posicion += 1;
+        agregarLog(`🃏 Sale carta de ${caballos[idx].palo}. ¡${caballos[idx].jinete} avanza!`);
+        actualizarVistas();
 
-    if (caballos[idx].posicion >= META) {
-        agregarLog(`🏆 ¡FIN DE LA CARRERA! El caballo de ${caballos[idx].palo} montado por ${caballos[idx].jinete} HA GANADO.`);
+        // Nueva Restricción: Llegada individual a la meta
+        if (caballos[idx].posicion >= META) {
+            caballos[idx].termino = true;
+            agregarLog(`✅ ¡${caballos[idx].jinete} montando ${caballos[idx].palo} HA CRUZADO LA META!`);
+        }
+    }
+
+    // Operador para contar cuántos han terminado
+    const terminados = caballos.filter(c => c.termino).length;
+
+    // Nueva Restricción Global: Terminar cuando la mayoría (3 de 4) llegue
+    if (terminados >= 3) {
+        agregarLog(`🏆 ¡FIN DE LA CARRERA! La mayoría de los caballos ha cruzado la meta.`);
         juegoActivo = false;
         document.getElementById('btn-carta').disabled = true;
         return;
@@ -85,7 +99,11 @@ function sacarCarta() {
 
         setTimeout(() => {
             const castigoIdx = Math.floor(Math.random() * caballos.length);
-            if (caballos[castigoIdx].posicion > 0) {
+
+            // Si el castigado ya terminó, es inmune
+            if (caballos[castigoIdx].termino) {
+                agregarLog(`📉 Carta de castigo: ${caballos[castigoIdx].palo}. ¡Pero ${caballos[castigoIdx].jinete} ya está en la meta y es inmune!`);
+            } else if (caballos[castigoIdx].posicion > 0) {
                 caballos[castigoIdx].posicion -= 1;
                 agregarLog(`📉 Carta de castigo: ${caballos[castigoIdx].palo}. ¡${caballos[castigoIdx].jinete} retrocede 1 espacio!`);
             } else {
